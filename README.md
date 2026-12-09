@@ -5,7 +5,7 @@ A compiler for simple programing language Ash (i created it), written in C++ for
 
 It tokenizes, parses and compiles  syntax directly into native Apple Silicon (ARM64) assembly
 
-> You can find some code examples at the bottom of this document, the language is relly simple so i am not gogin to write a documentation the examples in the end are enoguh
+> You can find some code examples at the bottom of this document, the language is really simple so I am not going to write a documentation the examples in the end are enoguh
 
 # Motive
 - i built a CHIP-8 Emulator in C++, and i liked it very much it was very different from the Web Development that i have been doing all the time
@@ -23,10 +23,10 @@ It tokenizes, parses and compiles  syntax directly into native Apple Silicon (AR
 - The downloaded application might not run on your macbook
 - this is because this executable was not signed with Apple Developer Licence (which is $100)
 - So apple may not let you run this, but there is a workaround for these scenarios, i will explain below but if you dont understand figure it out yourlsef not very difficult
-1. Download and run the application once, you wont be able to but stil do this step
+1. Download and run the application once, you wont be able to but still do this step
 2. Open System Settings and go in security Tab, in there scroll down you will find the section where it says the apple blocked "Tesserac"
-3. form there you will be ablt to run the applicaiton anyway
-> I checkout there is not solution to this problem only thing that can i be down it $100 apple developer certificate, which i am not gogin to buy
+3. form there you will be ablt to run the application anyway
+> I checked there is no solution to this problem only thing that can i be down it $100 apple developer certificate, which i am not gogin to buy
 
 ## 2. To Run & Build locally
 - clone the repo
@@ -37,7 +37,7 @@ It tokenizes, parses and compiles  syntax directly into native Apple Silicon (AR
 ### But if you want further optimization and distribute
 - `clang++ *.cpp -o tesserac -std=c++20 -O3` here -03 flag does some LLVM optimization which parse and generates code faster
 - If you are on Intel mac then run this instead `clang++ *.cpp -o tesserac -std=c++20 -O3 -arch arm64 -arch x86_64`
-- `strip ./tesserac` removes meta data and makes the compiler size significantly smaller 
+- `strip ./tesserac` removes metadata and makes the compiler size significantly smaller 
 - You may sign the build but its useless if you dont have an Apple Developer License (100 dollars 💰)
 
 ## Flow
@@ -64,7 +64,10 @@ It tokenizes, parses and compiles  syntax directly into native Apple Silicon (AR
 - print keyword for printing to console
 
 
-
+# Future
+- make this language more mature 
+- add support for multiple file and a lightweight build tool
+- 
 
 
 ## Syntax
@@ -99,7 +102,7 @@ fn sum(int a, int b) {
 
 
 
-# For Technical Deatils and my journey while building this 
+# For Technical Details and my journey while building this 
 please read devLog.md,   [Link](devLog.md)
 
 
