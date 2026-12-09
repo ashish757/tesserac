@@ -276,6 +276,10 @@ void CodeGenerator::generateNode(const AstNode* node) {
     }
 
     else if (const auto* fnNode = dynamic_cast<const FunctionDeclarationNode*>(node)) {
+        if (fnNode->functionName == "readInt" || fnNode->functionName == "readFloat" || fnNode->functionName == "readString") {
+            std::cerr << "Semantic Error: Cannot redefine input builtin\n";
+            exit(1);
+        }
         int currentLabel = labelCounter++;
         std::string skipLabel = ".L_skip_fn_" + std::to_string(currentLabel);
 
@@ -318,6 +322,52 @@ void CodeGenerator::generateNode(const AstNode* node) {
         assemblyCode += skipLabel + ":\n";
     }
     else if (const auto* callNode = dynamic_cast<const FunctionCallNode*>(node)) {
+        if (callNode->functionName == "readInt" || callNode->functionName == "readFloat" || callNode->functionName == "readString") {
+            if (!callNode->arguments.empty()) {
+                std::cerr << "Semantic Error: " << callNode->functionName << " expects no arguments\n";
+                exit(1);
+            }
+
+            std::string inputLabel = ".L_input_" + std::to_string(labelCounter++);
+            std::string inputFormat = "%d";
+            if (callNode->functionName == "readFloat") inputFormat = "%lf";
+            if (callNode->functionName == "readString") inputFormat = "%1023s";
+            dataSection += inputLabel + ": .asciz \"" + inputFormat + "\"\n";
+            dataSection += inputLabel + "_error: .asciz \"Runtime Error: Invalid input or end of input\"\n";
+
+            assemblyCode += "    sub sp, sp, #32\n";
+            if (callNode->functionName == "readString") {
+                assemblyCode += "    mov x0, #1024\n";
+                assemblyCode += "    bl _malloc\n";
+                assemblyCode += "    cbz x0, " + inputLabel + "_failed\n";
+                assemblyCode += "    str x0, [sp, #16]\n";
+            } else {
+                assemblyCode += "    add x0, sp, #16\n";
+            }
+            assemblyCode += "    str x0, [sp]\n";
+            assemblyCode += "    adrp x0, " + inputLabel + "@PAGE\n";
+            assemblyCode += "    add x0, x0, " + inputLabel + "@PAGEOFF\n";
+            assemblyCode += "    bl _scanf\n";
+            assemblyCode += "    cmp w0, #1\n";
+            assemblyCode += "    b.eq " + inputLabel + "_done\n";
+            assemblyCode += inputLabel + "_failed:\n";
+            assemblyCode += "    adrp x0, " + inputLabel + "_error@PAGE\n";
+            assemblyCode += "    add x0, x0, " + inputLabel + "_error@PAGEOFF\n";
+            assemblyCode += "    bl _puts\n";
+            assemblyCode += "    mov w0, #1\n";
+            assemblyCode += "    bl _exit\n";
+            assemblyCode += inputLabel + "_done:\n";
+            if (callNode->functionName == "readFloat") {
+                assemblyCode += "    ldr d0, [sp, #16]\n";
+            } else if (callNode->functionName == "readString") {
+                assemblyCode += "    ldr x0, [sp, #16]\n";
+            } else {
+                assemblyCode += "    ldr w0, [sp, #16]\n";
+            }
+            assemblyCode += "    add sp, sp, #32\n";
+            return;
+        }
+
     for (size_t i = 0; i < callNode->arguments.size(); i++) {
         generateNode(callNode->arguments[i].get());
         std::string argType = determineDataType(callNode->arguments[i].get());
@@ -467,6 +517,11 @@ std::string CodeGenerator::determineDataType(const AstNode* node) {
         return resolveVariable(accessNode->arrayName).dataType;
     }
 
+
+    if (const auto* callNode = dynamic_cast<const FunctionCallNode*>(node)) {
+        if (callNode->functionName == "readFloat") return "float";
+        if (callNode->functionName == "readString") return "string";
+    }
 
     return "int";
 }

@@ -108,7 +108,6 @@ please read devLog.md,   [Link](devLog.md)
 
 
 # Future Versions
-- Taking input form user
 - Complex Data structures like arrays and maps
 - more complex functional programing support
 - better error messages display
@@ -217,3 +216,25 @@ fn formatUser(int id, int age, string role) {
 int result = formatUser(404, 25, "Administrator");
 print result;
 ```
+
+# User Input
+
+`readInt()`, `readFloat()` and `readString()` take no arguments and return an int, float and string respectively. These names are reserved for builtins.
+
+```
+print "Enter your age:";
+int age = readInt();
+print age;
+
+print "Enter a decimal:";
+float number = readFloat();
+print number;
+
+print "Enter your name:";
+string name = readString();
+print name;
+```
+
+Input skips leading whitespace. `readString()` reads one word, up to 1023 bytes, leaving any remaining input for the next read. Each string has its own allocation which stays valid until the program exits; repeated string reads therefore grow memory usage.
+
+Numeric input uses C scanf conversion rules, so a numeric prefix is accepted and trailing characters remain for the next read. Failed conversions and end of input print a runtime error and terminate the generated program with status 1. The compiler launcher does not currently forward the generated program's exit status.
