@@ -240,31 +240,13 @@ void CodeGenerator::generateNode(const AstNode* node) {
         }
 
         assemblyCode += endLabel + ":\n";
-    } else if (const auto* whileNode = dynamic_cast<const WhileStatementNode*>(node)) {
-        int currentLabel = labelCounter++;
-        std::string startLabel = ".L_while_start_" + std::to_string(currentLabel);
-        std::string endLabel = ".L_while_end_" + std::to_string(currentLabel);
-
-        assemblyCode += startLabel + ":\n";
-
-        generateNode(whileNode->conditionNode.get());
-
-        assemblyCode += "    cmp w0, #0\n";
-        assemblyCode += "    b.eq " + endLabel + "\n";
-
-        generateNode(whileNode->loopBlock.get());
-
-        assemblyCode += "    b " + startLabel + "\n";
-
-        assemblyCode += endLabel + ":\n";
     }
-
     else if (dynamic_cast<const BreakNode*>(node)) {
         if (loopStack.empty()) {
             std::cerr<<"Compilation Error: break statement outside of the loop\n";
             exit(1);
         }
-        assemblyCode += "    b " + loopStack.back().second;
+        assemblyCode += "    b " + loopStack.back().second + "\n";
     }
     else if (dynamic_cast<const ContinueNode*>(node)) {
         if (loopStack.empty()) {
@@ -272,7 +254,7 @@ void CodeGenerator::generateNode(const AstNode* node) {
             exit(1);
         }
 
-        assemblyCode += "    b " + loopStack.back().second;
+        assemblyCode += "    b " + loopStack.back().first + "\n";
     }
 
     else if (const auto* fnNode = dynamic_cast<const FunctionDeclarationNode*>(node)) {
