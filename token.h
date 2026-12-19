@@ -26,6 +26,9 @@ enum class TokenType {
     minus,
     equals,
     doubleEquals,
+    notEquals,
+    lessEqual,
+    greaterEqual,
     lessThan,
     greaterThan,
 

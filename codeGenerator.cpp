@@ -65,6 +65,18 @@ void CodeGenerator::generateNode(const AstNode* node) {
             assemblyCode += "    msub w0, w2, w1, w0\n";
 
         }
+        else if (binaryNode->operatorSymbol == "!=") {
+            assemblyCode += "    cmp w0, w1\n";
+            assemblyCode += "    cset w0, ne\n";
+        }
+        else if (binaryNode->operatorSymbol == "<=") {
+            assemblyCode += "    cmp w0, w1\n";
+            assemblyCode += "    cset w0, le\n";
+        }
+        else if (binaryNode->operatorSymbol == ">=") {
+            assemblyCode += "    cmp w0, w1\n";
+            assemblyCode += "    cset w0, ge\n";
+        }
         else if (binaryNode->operatorSymbol == "==") {
             assemblyCode += "    cmp w0, w1\n";
             assemblyCode += "    cset w0, eq\n";

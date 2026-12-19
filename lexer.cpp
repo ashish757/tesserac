@@ -161,6 +161,21 @@ std::vector<Token> Lexer::tokenize() {
             currentIndex++;
             continue;
         }
+        if (sourceCode.compare(currentIndex, 2, "!=") == 0) {
+            generatedTokens.push_back({TokenType::notEquals, "!="});
+            currentIndex += 2;
+            continue;
+        }
+        if (sourceCode.compare(currentIndex, 2, "<=") == 0) {
+            generatedTokens.push_back({TokenType::lessEqual, "<="});
+            currentIndex += 2;
+            continue;
+        }
+        if (sourceCode.compare(currentIndex, 2, ">=") == 0) {
+            generatedTokens.push_back({TokenType::greaterEqual, ">="});
+            currentIndex += 2;
+            continue;
+        }
         if (currentChar == '<') {
             generatedTokens.push_back({TokenType::lessThan, "<"});
             currentIndex++;

@@ -171,7 +171,7 @@ std::unique_ptr<AstNode> Parser::parseLogicalAnd() {
 std::unique_ptr<AstNode> Parser::parseEquality() {
     std::unique_ptr<AstNode> leftNode = parseRelational();
 
-    while (peekToken().type == TokenType::doubleEquals) {
+    while (peekToken().type == TokenType::doubleEquals || peekToken().type == TokenType::notEquals) {
         Token operatorToken = consumeToken();
         std::unique_ptr<AstNode> rightNode = parseRelational();
         leftNode = std::make_unique<BinaryExpressionNode>(operatorToken.value, std::move(leftNode), std::move(rightNode));
@@ -182,7 +182,8 @@ std::unique_ptr<AstNode> Parser::parseEquality() {
 
 std::unique_ptr<AstNode> Parser::parseRelational() {
     std::unique_ptr<AstNode> leftNode = parseAdditive();
-    while (peekToken().type == TokenType::lessThan || peekToken().type == TokenType::greaterThan) {
+    while (peekToken().type == TokenType::lessThan || peekToken().type == TokenType::greaterThan ||
+           peekToken().type == TokenType::lessEqual || peekToken().type == TokenType::greaterEqual) {
         Token operatorToken = consumeToken();
         std::unique_ptr<AstNode> rightNode = parseAdditive();
         leftNode = std::make_unique<BinaryExpressionNode>(operatorToken.value, std::move(leftNode), std::move(rightNode));
