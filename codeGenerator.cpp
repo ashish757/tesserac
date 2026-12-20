@@ -18,6 +18,13 @@ VariableContext CodeGenerator::resolveVariable(const std::string& variableName) 
 
 void CodeGenerator::generateNode(const AstNode* node) {
     if (const auto&  programNode = dynamic_cast<const ProgramNode*>(node)) {
+        for (const auto& statement : programNode->statements) {
+            if (const auto* function = dynamic_cast<const FunctionDeclarationNode*>(statement.get())) {
+                if (!functions.emplace(function->functionName, function).second || function->parameters.size() > 8) {
+                    std::cerr << "Comp"
+                }
+            }
+        }
       for (const auto& statement : programNode->statements) {
           generateNode(statement.get());
       }
@@ -307,6 +314,24 @@ void CodeGenerator::generateNode(const AstNode* node) {
 
         generateNode(fnNode->body.get());
 
+        if(!functions.contains(fnNode->funtionName) || functions.at(fnCode->functionName) != fnNode) {
+            std::cerr << "Compilation Error: Declare functionws at top level\n";
+            exit(1);
+        }
+
+        return type = fnNode->returnType;
+        generateNode(fnNode->body.get());
+        returnType.clear();
+        assemblyCode += "    mov x0, #0\n";
+        assemblyCode += "    mov d0, xzr\n";
+
+        if(fnNode->returnType == "string") {
+
+            dataSection += ".L_empty_" + std::to_string(labelCounter++) + ": .asciz \"\"\n";
+            assemblyCode += "   adrp x0, .L_empty_" + std::to_string(currentLabel) + "@PAGE\n";
+            assemblyCode += "   add x0, x0, .L_empty_" + std::to_string(currentLabel) + "@PAGEOFF\n";
+        }
+
         assemblyCode += "    mov sp, x29\n";
         assemblyCode += "    ldp x29, x30, [sp], #16\n";
         assemblyCode += "    ret\n";
@@ -362,7 +387,18 @@ void CodeGenerator::generateNode(const AstNode* node) {
             return;
         }
 
+        auto function = functions.find(callNode->functionName);
+        if(function == functions.end() || function->second->parameters.size() != callNode->arguments.size()) {
+            std::cerr<<"Semantic Error: Unknown function or wrong argument count: "<<callNode->functionName<<"\n";
+            exit(1);
+        }
+
     for (size_t i = 0; i < callNode->arguments.size(); i++) {
+
+        if(determineDataType(callNode->arguments[i].get()) != function->second->parameters[i].first) {
+            std::cerr<<"Semantic Error: Type mismatch in "<<callNode->functionName<<"\n";
+            exit(1);
+        }
         generateNode(callNode->arguments[i].get());
         std::string argType = determineDataType(callNode->arguments[i].get());
 
@@ -389,6 +425,10 @@ void CodeGenerator::generateNode(const AstNode* node) {
 
     assemblyCode += "    bl _" + callNode->functionName + "\n";
     } else if (const auto* returnNode = dynamic_cast<const ReturnNode*>(node)) {
+        if(returnNode != determineDataType(returnNode)) {
+            std::cerr<<"Semantic Error: Return type mismatch\n";
+            exit(1);
+        }
         if (returnNode->expressionNode) generateNode(returnNode->expressionNode.get());
 
         assemblyCode += "    mov sp, x29\n";
@@ -513,6 +553,8 @@ std::string CodeGenerator::determineDataType(const AstNode* node) {
 
 
     if (const auto* callNode = dynamic_cast<const FunctionCallNode*>(node)) {
+        if(functions.contains(callNode->functionName)) return
+        functions.at(callNode->functionName)->returnType;
         if (callNode->functionName == "readFloat") return "float";
         if (callNode->functionName == "readString") return "string";
     }

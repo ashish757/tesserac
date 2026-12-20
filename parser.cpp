@@ -361,7 +361,12 @@ std::unique_ptr<AstNode> Parser::parseWhileStatement() {
 
 std::unique_ptr<AstNode> Parser::parseFunctionDeclaration() {
     consumeToken();
+    std::string returnType = "int";
+    if (peekToken().type == TokenType::intKeyword || peekToken().type == TokenType::floatKeyword || peekToken().type == TokenType::stringKeyword) {
+        returnType = consumeToken().value;
+    }
     Token nameToken = consumeToken();
+    if (nameToken.type != TokenType::identifier) throwError("Expected a function name", nameToken);
     std::string functionName = nameToken.value;
 
     consumeToken();
@@ -383,7 +388,9 @@ std::unique_ptr<AstNode> Parser::parseFunctionDeclaration() {
      consumeToken();
 
     std::unique_ptr<BlockNode> body = parseBlock();
-    return std::make_unique<FunctionDeclarationNode>(functionName, std::move(parameters), std::move(body));
+    auto function = std::make_unique<FunctionDeclarationNode>(functionName, std::move(parameters), std::move(body));
+    function->returnType = returnType;
+    return function;
 }
 
 

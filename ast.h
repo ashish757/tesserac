@@ -115,6 +115,7 @@ public:
 
 class FunctionDeclarationNode: public AstNode {
 public:
+    std::string returnType = "int";
     std::string functionName;
     std::vector<std::pair<std::string, std::string>> parameters;
     std::unique_ptr<BlockNode> body;

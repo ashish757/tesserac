@@ -11,6 +11,8 @@ struct VariableContext {
 
 class CodeGenerator {
 private:
+    std::unordered_map<std::string, const FunctionDeclarationNode*> functions;
+    std::string returnType;
     std::string assemblyCode;
     std::vector<std::unordered_map<std::string, VariableContext>> environmentStack;
     int currentStackOffset;
