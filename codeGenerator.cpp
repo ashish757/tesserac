@@ -48,6 +48,32 @@ void CodeGenerator::generateNode(const AstNode* node) {
         assemblyCode += "    add x0, x0, " + labelName + "@PAGEOFF\n";
     }
     else if (const auto* binaryNode = dynamic_cast<const BinaryExpressionNode*>(node)) {
+        std::string leftType = determineDataType(binaryNode->leftNode.get());
+        std::string rightType = determineDataType(binaryNode->rightNode.get());
+        if (leftType == "float" || rightType == "float") {
+            const auto& op = binaryNode->operatorSymbol;
+            if (leftType != rightType || op == "%") {
+                std::cerr << "Semantic Error: Float operations require two floats and do not support remainder\n";
+                exit(1);
+            }
+            generateNode(binaryNode->leftNode.get());
+            assemblyCode += "    str d0, [sp, #-16]!\n";
+            generateNode(binaryNode->rightNode.get());
+            assemblyCode += "    fmov d1, d0\n";
+            assemblyCode += "    ldr d0, [sp], #16\n";
+            if (op == "+") assemblyCode += "    fadd d0, d0, d1\n";
+            else if (op == "-") assemblyCode += "    fsub d0, d0, d1\n";
+            else if (op == "*") assemblyCode += "    fmul d0, d0, d1\n";
+            else if (op == "/") assemblyCode += "    fdiv d0, d0, d1\n";
+            else {
+                static const std::unordered_map<std::string, std::string> conditions = {
+                    {"==", "eq"}, {"!=", "ne"}, {"<", "mi"}, {"<=", "ls"}, {">", "gt"}, {">=", "ge"}
+                };
+                assemblyCode += "    fcmp d0, d1\n";
+                assemblyCode += "    cset w0, " + conditions.at(op) + "\n";
+            }
+            return;
+        }
         generateNode(binaryNode->leftNode.get());
 
         assemblyCode += "    str w0, [sp, #-16]!\n";
@@ -534,6 +560,11 @@ std::string CodeGenerator::generateAssembly(const AstNode* rootNode) {
 }
 
 std::string CodeGenerator::determineDataType(const AstNode* node) {
+    if (const auto* binary = dynamic_cast<const BinaryExpressionNode*>(node)) {
+        const auto& op = binary->operatorSymbol;
+        if (op == "+" || op == "-" || op == "*" || op == "/") return determineDataType(binary->leftNode.get());
+        return "int";
+    }
     if (dynamic_cast<const IntegerLiteralNode*>(node)) {
         return "int";
     }
