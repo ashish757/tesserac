@@ -267,3 +267,19 @@ anyways i am back and i completed some thigs and also implemented the static typ
 - added the missing condition of logical operator in Lexical Analyzer
 - there was problem with using the parenthesis around condition in while and if statements, fixed that by parsing accordingly
 - Improved the Error Reporting, replaced all the older error with new improved ones
+
+# Devlog 13, 19 December
+## here we go again, because Nothign Ever Happens
+- implemeted user inputs
+- and extended the continue and break keyword to work with more and nested loops\
+
+
+# Devlog 14, 20 December
+- implemented the inequality and inclusive comparisons, basically added support for `!=`, `<=` and
+- got into a bug that was jsut considering the `a <= b` as somewaht `a < =b` and it F ate my time and then had to take some AI whelp for this shit
+
+## Big thinngy
+- added typed function repturn like what do you even call this static typed functions (:|)
+- it was challenging honestly i wasnt even sure how to implement this, tbh got like 50% of this feture code form AI and other forums.
+- but at the end it boiled down to simple flow and the Hell hole of Assemly
+- and for Record the unmarked functions return int by defauault, i will change this in future enough madness on this for today
