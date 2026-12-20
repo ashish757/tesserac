@@ -21,7 +21,8 @@ void CodeGenerator::generateNode(const AstNode* node) {
         for (const auto& statement : programNode->statements) {
             if (const auto* function = dynamic_cast<const FunctionDeclarationNode*>(statement.get())) {
                 if (!functions.emplace(function->functionName, function).second || function->parameters.size() > 8) {
-                    std::cerr << "Comp"
+                    std::cerr << "Compilation Error: Duplicate function or more than eight parameters: " << function->functionName << "\n";
+                    exit(1);
                 }
             }
         }
@@ -312,22 +313,20 @@ void CodeGenerator::generateNode(const AstNode* node) {
             }
         }
 
-        generateNode(fnNode->body.get());
-
-        if(!functions.contains(fnNode->funtionName) || functions.at(fnCode->functionName) != fnNode) {
-            std::cerr << "Compilation Error: Declare functionws at top level\n";
+        if(!functions.contains(fnNode->functionName) || functions.at(fnNode->functionName) != fnNode) {
+            std::cerr << "Compilation Error: Declare functions at top level\n";
             exit(1);
         }
 
-        return type = fnNode->returnType;
+        returnType = fnNode->returnType;
         generateNode(fnNode->body.get());
         returnType.clear();
         assemblyCode += "    mov x0, #0\n";
-        assemblyCode += "    mov d0, xzr\n";
+        assemblyCode += "    fmov d0, xzr\n";
 
         if(fnNode->returnType == "string") {
 
-            dataSection += ".L_empty_" + std::to_string(labelCounter++) + ": .asciz \"\"\n";
+            dataSection += ".L_empty_" + std::to_string(currentLabel) + ": .asciz \"\"\n";
             assemblyCode += "   adrp x0, .L_empty_" + std::to_string(currentLabel) + "@PAGE\n";
             assemblyCode += "   add x0, x0, .L_empty_" + std::to_string(currentLabel) + "@PAGEOFF\n";
         }
@@ -425,7 +424,7 @@ void CodeGenerator::generateNode(const AstNode* node) {
 
     assemblyCode += "    bl _" + callNode->functionName + "\n";
     } else if (const auto* returnNode = dynamic_cast<const ReturnNode*>(node)) {
-        if(returnNode != determineDataType(returnNode)) {
+        if(returnType != determineDataType(returnNode->expressionNode.get())) {
             std::cerr<<"Semantic Error: Return type mismatch\n";
             exit(1);
         }
