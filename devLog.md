@@ -278,8 +278,13 @@ anyways i am back and i completed some thigs and also implemented the static typ
 - implemented the inequality and inclusive comparisons, basically added support for `!=`, `<=` and
 - got into a bug that was jsut considering the `a <= b` as somewaht `a < =b` and it F ate my time and then had to take some AI whelp for this shit
 
-## Big thinngy
+## Big thinngy, 20 december
 - added typed function repturn like what do you even call this static typed functions (:|)
 - it was challenging honestly i wasnt even sure how to implement this, tbh got like 50% of this feture code form AI and other forums.
 - but at the end it boiled down to simple flow and the Hell hole of Assemly
 - and for Record the unmarked functions return int by defauault, i will change this in future enough madness on this for today
+
+# Devlog 15, 21 december
+- so i made like idk more errors then features last time it been eternity of a break, here i fixed them
+- more support for float and flaot based arithamtics
+- - i used determineDataType() to get the data type and extended it further to set things up for the float like `{"==", "eq"}, {"!=", "ne"}, {"<", "mi"}, {"<=", "ls"}, {">", "gt"}, {">=", "ge"}`
