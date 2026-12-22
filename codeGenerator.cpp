@@ -16,6 +16,33 @@ VariableContext CodeGenerator::resolveVariable(const std::string& variableName) 
     return {-1, "unknown"};
 }
 
+std::string CodeGenerator::localAddress(int offset) {
+    assemblyCode += "    mov x9, #" + std::to_string(offset & 65535) + "\n";
+    assemblyCode += "    movk x9, #" + std::to_string(offset >> 16) + ", lsl #16\n";
+    assemblyCode += "    sub x9, x29, x9\n";
+    return "[x9]";
+}
+
+void CodeGenerator::allocateFrame(size_t position) {
+    int size = (currentStackOffset + 31) & ~15;
+    assemblyCode.insert(position, "    mov x9, #" + std::to_string(size & 65535) + "\n"
+        + "    movk x9, #" + std::to_string(size >> 16) + ", lsl #16\n    sub sp, sp, x9\n");
+}
+
+void CodeGenerator::generateArrayAddress(const VariableContext& context, const AstNode* index) {
+    if (context.length == 0 || determineDataType(index) != "int") {
+        std::cerr << "Semantic Error: Expected an array and an integer index\n";
+        exit(1);
+    }
+    generateNode(index);
+    assemblyCode += "    mov w1, #" + std::to_string(context.length & 65535) + "\n";
+    assemblyCode += "    movk w1, #" + std::to_string(context.length >> 16) + ", lsl #16\n";
+    assemblyCode += "    cmp w0, w1\n";
+    assemblyCode += "    b.hs .L_bounds_error\n";
+    localAddress(context.offset);
+    assemblyCode += "    sub x3, x9, x0, lsl #3\n";
+}
+
 void CodeGenerator::generateNode(const AstNode* node) {
     if (const auto&  programNode = dynamic_cast<const ProgramNode*>(node)) {
         for (const auto& statement : programNode->statements) {
@@ -163,7 +190,7 @@ void CodeGenerator::generateNode(const AstNode* node) {
             exit(1);
         }
 
-        assemblyCode += "    ldr w0, [x29, #-" + std::to_string(variableContext.offset) + "]\n";
+        assemblyCode += "    ldr w0, " + localAddress(variableContext.offset) + "\n";
 
         if (postfixNode->operatorSymbol == "++") {
             assemblyCode += "    add w1, w0, #1\n";
@@ -171,7 +198,7 @@ void CodeGenerator::generateNode(const AstNode* node) {
             assemblyCode += "    sub w1, w0, #1\n";
         }
 
-        assemblyCode += "    str w1, [x29, #-" + std::to_string(variableContext.offset) + "]\n";
+        assemblyCode += "    str w1, " + localAddress(variableContext.offset) + "\n";
 
     } else if (const auto* varNode = dynamic_cast<const VarStatementNode*>(node)) {
          generateNode(varNode->expressionNode.get());
@@ -188,11 +215,11 @@ void CodeGenerator::generateNode(const AstNode* node) {
          environmentStack.back()[varNode->variableName] = {currentStackOffset, varNode->dataType};
 
          if (varNode->dataType == "float") {
-             assemblyCode += "    str d0, [x29, #-" + std::to_string(currentStackOffset) + "]\n";
+             assemblyCode += "    str d0, " + localAddress(currentStackOffset) + "\n";
          } else if (varNode->dataType == "string") {
-             assemblyCode += "    str x0, [x29, #-" + std::to_string(currentStackOffset) + "]\n";
+             assemblyCode += "    str x0, " + localAddress(currentStackOffset) + "\n";
          } else {
-             assemblyCode += "    str w0, [x29, #-" + std::to_string(currentStackOffset) + "]\n";
+             assemblyCode += "    str w0, " + localAddress(currentStackOffset) + "\n";
          }
      }
 
@@ -206,11 +233,11 @@ void CodeGenerator::generateNode(const AstNode* node) {
         }
 
         if (variableContext.dataType == "float") {
-            assemblyCode += "    ldr d0, [x29, #-" + std::to_string(variableContext.offset) + "]\n";
+            assemblyCode += "    ldr d0, " + localAddress(variableContext.offset) + "\n";
         } else if (variableContext.dataType == "string") {
-            assemblyCode += "    ldr x0, [x29, #-" + std::to_string(variableContext.offset) + "]\n";
+            assemblyCode += "    ldr x0, " + localAddress(variableContext.offset) + "\n";
         }else {
-            assemblyCode += "    ldr w0, [x29, #-" + std::to_string(variableContext.offset) + "]\n";
+            assemblyCode += "    ldr w0, " + localAddress(variableContext.offset) + "\n";
         }
 
       } else if (const auto* printNode = dynamic_cast<const PrintStatementNode*>(node)) {
@@ -253,12 +280,12 @@ void CodeGenerator::generateNode(const AstNode* node) {
             exit(1);
         }
         if (variableContext.dataType == "float") {
-            assemblyCode += "   str d0, [x29, #-" + std::to_string(variableContext.offset) + "]\n";
+            assemblyCode += "   str d0, " + localAddress(variableContext.offset) + "\n";
         } else if (variableContext.dataType == "string") {
-            assemblyCode += "    str x0, [x29, #-" + std::to_string(variableContext.offset) + "]\n";
+            assemblyCode += "    str x0, " + localAddress(variableContext.offset) + "\n";
         }
         else {
-            assemblyCode += "   str w0, [x29, #-" + std::to_string(variableContext.offset) + "]\n";
+            assemblyCode += "   str w0, " + localAddress(variableContext.offset) + "\n";
         }
     } else if (const auto* blockNode = dynamic_cast<const BlockNode*>(node)) {
         environmentStack.push_back(std::unordered_map<std::string,  VariableContext>());
@@ -317,7 +344,7 @@ void CodeGenerator::generateNode(const AstNode* node) {
         assemblyCode += "    stp x29, x30, [sp, #-16]!\n";
         assemblyCode += "    mov x29, sp\n";
 
-        assemblyCode += "    sub sp, sp, #256\n";
+        size_t framePosition = assemblyCode.size();
 
         environmentStack.push_back(std::unordered_map<std::string, VariableContext>());
         int previousOffset = currentStackOffset;
@@ -331,11 +358,11 @@ void CodeGenerator::generateNode(const AstNode* node) {
             environmentStack.back()[paramName] = {currentStackOffset, paramType};
 
             if (paramType == "string") {
-                assemblyCode += "    str x" + std::to_string(i) + ", [x29, #-" + std::to_string(currentStackOffset) + "]\n";
+                assemblyCode += "    str x" + std::to_string(i) + ", " + localAddress(currentStackOffset) + "\n";
             } else if (paramType == "float") {
-                assemblyCode += "    str d" + std::to_string(i) + ", [x29, #-" + std::to_string(currentStackOffset) + "]\n";
+                assemblyCode += "    str d" + std::to_string(i) + ", " + localAddress(currentStackOffset) + "\n";
             } else {
-                assemblyCode += "    str w" + std::to_string(i) + ", [x29, #-" + std::to_string(currentStackOffset) + "]\n";
+                assemblyCode += "    str w" + std::to_string(i) + ", " + localAddress(currentStackOffset) + "\n";
             }
         }
 
@@ -346,6 +373,7 @@ void CodeGenerator::generateNode(const AstNode* node) {
 
         returnType = fnNode->returnType;
         generateNode(fnNode->body.get());
+        allocateFrame(framePosition);
         returnType.clear();
         assemblyCode += "    mov x0, #0\n";
         assemblyCode += "    fmov d0, xzr\n";
@@ -482,50 +510,32 @@ void CodeGenerator::generateNode(const AstNode* node) {
 
     }
     else if (const auto* arrayDeclarationNode = dynamic_cast<const ArrayDeclarationNode*>(node)) {
+        if (arrayDeclarationNode->size > (1000000 - currentStackOffset) / 8) {
+            std::cerr << "Compilation Error: Local array storage exceeds frame limit\n";
+            exit(1);
+        }
         int baseOffset = currentStackOffset + 8;
-        environmentStack.back()[arrayDeclarationNode->arrayName] = {baseOffset, arrayDeclarationNode->dataType};
+        environmentStack.back()[arrayDeclarationNode->arrayName] = {baseOffset, arrayDeclarationNode->dataType, arrayDeclarationNode->size};
 
         currentStackOffset += (8*arrayDeclarationNode->size);
     }
     else if (const auto* arrayAssign = dynamic_cast<const ArrayAssignmentNode*>(node)) {
         VariableContext ctx = resolveVariable(arrayAssign->arrayName);
 
+        if (determineDataType(arrayAssign->valueExpression.get()) != ctx.dataType) {
+            std::cerr << "Semantic Error: Array element type mismatch\n";
+            exit(1);
+        }
         generateNode(arrayAssign->valueExpression.get());
-
-        if (ctx.dataType == "float") {
-            assemblyCode += "    fmov d19, d0\n";
-        } else if (ctx.dataType == "string") {
-            assemblyCode += "    mov x19, x0\n";
-        } else {
-            assemblyCode += "    mov w19, w0\n";
-        }
-
-
-        generateNode(arrayAssign->indexExpression.get());
-        assemblyCode += "    sxtw x1, w0\n";
-        assemblyCode += "    lsl x1, x1, #3\n";
-        assemblyCode += "    mov x2, #" + std::to_string(ctx.offset) + "\n";
-        assemblyCode += "    add x1, x1, x2\n";
-        assemblyCode += "    sub x3, x29, x1\n";
-
-
-        if (ctx.dataType == "float") {
-            assemblyCode += "    str d19, ";
-        } else if (ctx.dataType == "string") {
-            assemblyCode += "    str x19, [x3]\n";
-        } else {
-            assemblyCode += "    str w19, [x3]\n";
-        }
+        std::string reg = ctx.dataType == "float" ? "d0" : "x0";
+        assemblyCode += "    str " + reg + ", [sp, #-16]!\n";
+        generateArrayAddress(ctx, arrayAssign->indexExpression.get());
+        assemblyCode += "    ldr " + reg + ", [sp], #16\n";
+        assemblyCode += "    str " + reg + ", [x3]\n";
     } else if (const auto* accessNode = dynamic_cast<const ArrayAccessNode*>(node)) {
         VariableContext ctx = resolveVariable(accessNode->arrayName);
 
-        generateNode(accessNode->indexExpression.get());
-        assemblyCode += "    sxtw x1, w0\n";
-        assemblyCode += "    lsl x1, x1, #3\n";
-        assemblyCode += "    mov x2, #" + std::to_string(ctx.offset) + "\n";
-        assemblyCode += "    add x1, x1, x2\n";
-        assemblyCode += "    sub x3, x29, x1\n";
-
+        generateArrayAddress(ctx, accessNode->indexExpression.get());
         if (ctx.dataType == "float") {
             assemblyCode += "    ldr d0, [x3]\n";
         } else if(ctx.dataType == "string") {
@@ -548,14 +558,18 @@ std::string CodeGenerator::generateAssembly(const AstNode* rootNode) {
 
     assemblyCode += "    stp x29, x30, [sp, #-16]!\n";
     assemblyCode += "    mov x29, sp\n";
-    assemblyCode += "    sub sp, sp, #256\n";
+    size_t framePosition = assemblyCode.size();
 
     generateNode(rootNode);
+    allocateFrame(framePosition);
 
     assemblyCode += "    mov sp, x29\n";
     assemblyCode += "    ldp x29, x30, [sp], #16\n";
     assemblyCode += "    ret\n";
 
+    assemblyCode += ".L_bounds_error:\n    adrp x0, boundsMessage@PAGE\n    add x0, x0, boundsMessage@PAGEOFF\n";
+    assemblyCode += "    bl _puts\n    mov w0, #1\n    bl _exit\n";
+    dataSection += "boundsMessage: .asciz \"Runtime Error: Array index out of bounds\"\n";
     return dataSection + "\n" + assemblyCode;
 }
 

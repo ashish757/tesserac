@@ -6,7 +6,9 @@
 
 struct VariableContext {
     int offset;
+
     std::string dataType;
+    int length = 0;
 };
 
 class CodeGenerator {
@@ -23,6 +25,9 @@ private:
     std::vector<std::pair<std::string, std::string>> loopStack;
 
 
+    std::string localAddress(int offset);
+    void allocateFrame(size_t position);
+    void generateArrayAddress(const VariableContext& context, const AstNode* index);
     VariableContext resolveVariable(const std::string& variableName);
     std::string determineDataType(const AstNode* node);
 

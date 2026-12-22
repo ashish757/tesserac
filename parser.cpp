@@ -246,7 +246,10 @@ std::unique_ptr<AstNode> Parser::parseVarStatement() {
             throwError("Array size must be an integer", sizeToken);
         }
 
-        int size = std::stoi(sizeToken.value);
+        int size = 0;
+        try { size = std::stoi(sizeToken.value); }
+        catch (const std::out_of_range&) { throwError("Array size too large", sizeToken); }
+        if (size == 0) throwError("Array size must be positive", sizeToken);
 
         consumeToken(); // ']'
         consumeToken(); // ';'
