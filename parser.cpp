@@ -2,7 +2,7 @@
 #include <iostream>
 #include <cstdlib>
 
-Parser::Parser(std::vector<Token> inputTokens, std::string source) : tokens(std::move(inputTokens)), currentIndex(0), sourceCode(std::move(source)) {}
+Parser::Parser(std::vector<Token> inputTokens, std::string source, std::string path) : tokens(std::move(inputTokens)), currentIndex(0), sourceCode(std::move(source)), fileName(std::move(path)) {}
 
 Token Parser::consumeToken() {
     return tokens[currentIndex++];
@@ -466,7 +466,7 @@ std::unique_ptr<AstNode> Parser::parseArrayAssignmentStatement() {
 
 void Parser::throwError(const std::string& message, Token token) {
     std::cerr<<"Syntax Error:\033[0m "<<message<<"\n\n";
-    std::cerr<<"  --> program.ash:"<<token.line<<":"<<token.column<<"\n\n";
+    std::cerr<<"  --> "<<fileName<<":"<<token.line<<":"<<token.column<<"\n\n";
 
 
     int currentLine = 1;

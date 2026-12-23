@@ -35,10 +35,11 @@ private:
     std::unique_ptr<AstNode> parseArrayAssignmentStatement();
 
     std::string sourceCode;
+    std::string fileName;
 
 
 public:
-    explicit Parser(std::vector<Token> inputTokens, std::string source);
+    explicit Parser(std::vector<Token> inputTokens, std::string source, std::string path = "program.ash");
     std::unique_ptr<AstNode> parseProgram();
 
     void throwError(const std::string& message, Token token);
