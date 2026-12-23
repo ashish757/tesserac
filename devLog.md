@@ -271,7 +271,7 @@ anyways i am back and i completed some thigs and also implemented the static typ
 # Devlog 13, 19 December
 ## here we go again, because Nothign Ever Happens
 - implemeted user inputs
-- and extended the continue and break keyword to work with more and nested loops\
+- and extended the continue and break keyword to work with more and nested loops
 
 
 # Devlog 14, 20 December
@@ -288,3 +288,22 @@ anyways i am back and i completed some thigs and also implemented the static typ
 - so i made like idk more errors then features last time it been eternity of a break, here i fixed them
 - more support for float and flaot based arithamtics
 - - i used determineDataType() to get the data type and extended it further to set things up for the float like `{"==", "eq"}, {"!=", "ne"}, {"<", "mi"}, {"<=", "ls"}, {">", "gt"}, {">=", "ge"}`
+
+# Devlog 16, 23 December
+- just studied about frames and pages i my OS class and implemented some of that here 
+- this was the most difficult part of the project since start, the code, the logic and the design every thing was like studying some king of histry of some high iq people who designed these flows and systems
+- handled memory management and acces, memory address and offesets and what not, the array is more complex then it seems 
+- and i think not just arrays even the strings are way more complex then they seem, imagine claculating memoryo offesets and handling everythign safely then at that low level frames, addresses and offsets
+
+## Bottom line:
+- array are kind of way more advanced now, they behave like real, you can create a array of size 100, (it not being filled with garbage values yet also a dynamic array is requried which i think can be implemented with the static araay it self later as a package)
+- yes i was thinking to implement this import export system, like a program can have depenecines and a users should be able to cresate soem dependencies and import them.
+- there might be need for some build tools then i assume 
+- and the bigges hurlders after that is going to be like makeing it  "oficial" you know like how do i interact with the OS like C++ or any other proper langues get to 
+
+#Devlog 17, 23 December
+- you now may import another .ash file code into another .ash file and resuse the function and variables deifned in imported files
+- there is also a nice circular dependecy detection implemented, i was taught this thing by those web frameorks espicially the DI ones
+- also made sure that if onces a file is laoded and its beign importerd soemwhere again down the chain , it wont be loaded again and assume the first impor as soruce of truth, it might have soem downsides but for now doing this kept the implementation simple i will see if its anti-industry and improvise later
+- and all of that is managed by out good old friend the fucking ASTs.
+- i wil be writing some readme now a lot of work this time
