@@ -1,7 +1,9 @@
 # TesseraC Compiler
-A compiler for simple programing language Ash (i created it), written in C++ for ARM64 (will support x86_64 in future version)
+A compiler for simple programing language Ash (i created it,  god), written in C++ for ARM64 (will support x86_64 in future version)
 
-![Screenshot 2026-11-07 at 4.14.09 PM.png](img.png)
+![Tesserac1](img.png)
+![Tesserac2](img2.png)
+
 
 It tokenizes, parses and compiles  syntax directly into native Apple Silicon (ARM64) assembly
 
@@ -44,6 +46,26 @@ It tokenizes, parses and compiles  syntax directly into native Apple Silicon (AR
 - create a file .ash extension and copy paste one of the code examples given at the end of this file or you can write your own code if you spend some time to learn this 
 - then run to compile the code and run `./tesserac file.ash`
 
+## Your first Ash program
+```ash
+    fn sum(int a, int b) {
+        return a + b;
+    }
+
+    int result = sum(10, 20);
+    print result;
+```
+
+# Take a look at the Documentation for the language
+=> [Ash Language Guide](./ashGuide.md)
+
+## How the compiler works
+
+1. `lexer.cpp` turns the source into tokens.
+2. `main.cpp` follows imports. `parser.cpp` builds the abstract syntax tree using the nodes in `ast.h`.
+3. `codeGenerator.cpp` collects function signatures, tracks variable types and stack offsets, checks expressions and emits assembly.
+4. Clang assembles and links the program. Check the printed diagnostics when testing runtime errors because the launcher currently returns success even if the generated program fails.
+
 # Features 
 ### Implementation of Compiler Design
 - Lexical Analyzer : This basically converts the raw text into separate tokens/chunks for further processing
@@ -65,9 +87,9 @@ It tokenizes, parses and compiles  syntax directly into native Apple Silicon (AR
 
 
 # Future
-- make this language more mature 
-- add support for multiple file and a lightweight build tool
-- 
+- add a build tool for multiple files and dependencies
+- more OS level interaction features
+- get a way to fetch some APIs or make a request
 
 
 ## Syntax
@@ -125,6 +147,8 @@ https://www.codermusings.com/resources/calling-conventions-cheat-sheet/
 - used to learn and simplify the articles on developer.apple.com & wikipedia
 - used some code snippets here and there in code, mainly for print feature's assembly code and function and stack  management
 - more details in devLog.md
+- used help to implement the memory management thig of the arrays
+- to wirte the Ash languare guid (not all of AI of like 60%)
 
 # Some Example Programs
 
